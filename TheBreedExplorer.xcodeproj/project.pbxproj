@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXFileReference section */
+		3577D68530BB392900F3A7FE /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		3577D68630BB392900F3A7FE /* ROADMAP.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ROADMAP.md; sourceTree = "<group>"; };
+		3577D68730BB392900F3A7FE /* specs.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = specs.md; sourceTree = "<group>"; };
 		35DD052130BA5069004FEB41 /* TheBreedExplorer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TheBreedExplorer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -32,6 +35,9 @@
 		35DD051830BA5069004FEB41 = {
 			isa = PBXGroup;
 			children = (
+				3577D68530BB392900F3A7FE /* README.md */,
+				3577D68630BB392900F3A7FE /* ROADMAP.md */,
+				3577D68730BB392900F3A7FE /* specs.md */,
 				35DD052330BA5069004FEB41 /* TheBreedExplorer */,
 				35DD052230BA5069004FEB41 /* Products */,
 			);
