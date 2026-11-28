@@ -83,9 +83,9 @@ concrete types are wired in `AppContainer`.
 ## M0 — Project setup
 
 - [x] Add `.gitignore`.
-- [ ] Create the folder structure above; move `TheBreedExplorerApp.swift` into `App/`, remove template `ContentView.swift`.
-- [ ] Switch `SWIFT_VERSION` to 6.
-- [ ] Set up `Logger` (`os`) categories: `network`, `ui`.
+- [x] Create the folder structure above; move `TheBreedExplorerApp.swift` into `App/`, remove template `ContentView.swift`.
+- [x] Switch `SWIFT_VERSION` to 6.
+- [x] Set up `Logger` (`os`) categories: `network`, `ui`.
 
 **Acceptance:** clean build with zero warnings; folder structure in place.
 
