@@ -9,9 +9,9 @@ Each milestone ends with a buildable, working app and is merged as a separate un
 |---|---|---|
 | M0 | Project setup | ☐ |
 | M1 | Networking layer | ☐ |
-| M2 | Domain & data layer | ☐ |
-| M3 | Breeds list screen | ☐ |
-| M4 | Navigation & gallery screen | ☐ |
+| M2 | Models, services & favorites | ☐ |
+| M3 | Breed list | ☐ |
+| M4 | Navigation & gallery | ☐ |
 | M5 | Search, refresh & favorites | ☐ |
 | M6 | Modularization (`BreedKit` package) | ☐ |
 | M7 | UIKit gallery & interop | ☐ |
@@ -24,28 +24,34 @@ Each milestone ends with a buildable, working app and is merged as a separate un
 
 ## Architecture
 
-MVVM with a layered structure mirroring the Android app:
+MVVM with a feature-based structure, following common SwiftUI conventions:
 
 ```
 TheBreedExplorer/
-├── App/            TheBreedExplorerApp.swift, AppContainer.swift (composition root)
-├── Data/
-│   ├── API/        DogAPI.swift, URLSessionDogAPI.swift, Endpoint.swift
-│   ├── Model/      APIDogBreedsResponse.swift, APIDogBreedGalleryResponse.swift
-│   └── Repository/ DogRepository.swift, DogBreedResponseMapper.swift
-├── Domain/
-│   └── Model/      DogBreed.swift
-└── UI/
-    ├── Navigation/ Route.swift
-    ├── Screens/    DogBreedsScreen.swift, DogBreedGalleryScreen.swift
-    ├── ViewModel/  DogBreedsViewModel.swift, DogBreedGalleryViewModel.swift
-    ├── Model/      PresentableDogBreed.swift
-    ├── Components/ FallbackStateView.swift, FavoriteButton.swift
-    └── Theme/      Spacing.swift (colors in Assets.xcassets)
+├── App/
+│   ├── TheBreedExplorerApp.swift
+│   ├── AppContainer.swift          composition root (dependency wiring)
+│   └── RootView.swift              NavigationStack + routes
+├── Features/
+│   ├── BreedList/
+│   │   ├── BreedListView.swift
+│   │   └── BreedListViewModel.swift
+│   └── Gallery/
+│       ├── GalleryView.swift
+│       └── GalleryViewModel.swift
+├── Core/
+│   ├── Networking/                 DogAPI.swift, URLSessionDogAPI.swift, Endpoint.swift, DTOs
+│   ├── Models/                     DogBreed.swift
+│   ├── Services/                   BreedService.swift (mapping + caching)
+│   └── Favorites/                  FavoritesStore.swift
+└── Shared/
+    ├── Components/                 LoadStateView.swift, FavoriteButton.swift
+    └── Extensions/
 ```
 
-**Dependency flow:** `UI → Domain ← Data`. Views depend only on view models; view models depend on repository
-protocols; concrete implementations are wired in `AppContainer`.
+**Dependency flow:** `Features → Core`. Features never depend on each other; navigation between them is
+handled in `RootView`. Views talk only to their view model; view models receive services through `init`;
+concrete types are wired in `AppContainer`.
 
 ### Technical decisions
 
@@ -54,7 +60,11 @@ protocols; concrete implementations are wired in `AppContainer`.
 | Breed `id` = API keyword (`"bulldog/french"`) | The Android app derives IDs from list index, which breaks favorites when the list order changes after a refresh. A keyword-based ID is stable. |
 | Gallery transitions to `.error` when image fetch fails | The Android gallery stays in loading state indefinitely if the image request fails. |
 | Favorites at image level, optionally at breed level | The spec defines favorites on gallery images; the Android app implements them on breeds. iOS supports the spec behavior. |
-| No use-case layer by default | Android use cases are 1:1 proxies to the repository. View models call repositories directly; a use case is introduced only where it adds logic. |
+| Feature-based folders | Groups everything a screen needs in one place, which is the prevailing convention in SwiftUI projects and scales better than horizontal `Data/Domain/UI` layers. |
+| Views named `*View` | SwiftUI convention (`BreedListView`, `GalleryView`). |
+| Protocol only at the network boundary | `DogAPI` is a protocol so it can be mocked in tests and previews. Everything above it (`BreedService`, view models) is concrete. No repository or use-case layers unless real logic justifies them. |
+| Views consume `DogBreed` directly | Domain models are simple value types, so a separate UI model layer adds no value. A view-specific model is introduced only when formatting or combining data requires it. |
+| MVVM with `@Observable` view models | Keeps views declarative and logic testable. A lighter "MV" style (views + observable services, no per-screen VM) is also common in SwiftUI; MVVM is chosen here for testability and clarity. |
 | Breeds sorted alphabetically after mapping | Swift `Dictionary` is unordered, unlike the ordered map produced by kotlinx.serialization. |
 | Favorites held in an `actor` | Thread-safe shared mutable state without manual locking. |
 | Swift 6 language mode | Compile-time data-race safety. The project already uses `MainActor` default isolation and approachable concurrency. |
@@ -72,8 +82,8 @@ protocols; concrete implementations are wired in `AppContainer`.
 
 ## M0 — Project setup
 
-- [ ] Add `.gitignore` (`xcuserdata/`, `*.xcuserstate`, `.DS_Store`, `DerivedData/`).
-- [ ] Create the folder structure above.
+- [x] Add `.gitignore`.
+- [ ] Create the folder structure above; move `TheBreedExplorerApp.swift` into `App/`, remove template `ContentView.swift`.
 - [ ] Switch `SWIFT_VERSION` to 6.
 - [ ] Set up `Logger` (`os`) categories: `network`, `ui`.
 
@@ -96,23 +106,24 @@ protocols; concrete implementations are wired in `AppContainer`.
 
 ---
 
-## M2 — Domain & data layer
+## M2 — Models, services & favorites
 
 - [ ] `DogBreed { id: String, name: String }` — `Identifiable`, `Hashable`, `Sendable`.
-- [ ] `APIDogBreedsResponse.toDogBreeds()` flattens sub-breeds (`"Bulldog French"`), capitalizes names, sorts.
-- [ ] `protocol DogRepository` + `DefaultDogRepository` with in-memory cache of the breed list.
-- [ ] `actor InMemoryFavoritesStore` with `toggle(_:)`, `contains(_:)` and an `AsyncStream` of changes.
+- [ ] DTO → model mapping (`[DogBreed](response:)` or `extension`): flattens sub-breeds (`"Bulldog French"`),
+      capitalizes names, sorts.
+- [ ] `BreedService`: wraps `DogAPI`, maps DTOs to `DogBreed`, caches the breed list in memory.
+- [ ] `actor FavoritesStore` with `toggle(_:)`, `contains(_:)` and an `AsyncStream` of changes.
 - [ ] `AppContainer` with `live` and `preview` configurations.
 
-**Acceptance:** data layer has no SwiftUI dependency and is fully testable in isolation.
+**Acceptance:** services have no SwiftUI dependency and are testable with `MockDogAPI`.
 
 ---
 
-## M3 — Breeds list screen
+## M3 — Breed list
 
 - [ ] `enum LoadState<Value> { case loading, loaded(Value), empty, failed }`.
-- [ ] `DogBreedsViewModel` (`@Observable`, `@MainActor`) owned via `@State`; loads in `.task`.
-- [ ] `DogBreedsScreen`: `List` of breeds inside `NavigationStack` with title "Dog Breeds".
+- [ ] `BreedListViewModel` (`@Observable`) owned via `@State`; loads in `.task`.
+- [ ] `BreedListView`: `List` of breeds with title "Dog Breeds"; `NavigationStack` lives in `RootView`.
 - [ ] Loading: `ProgressView`. Empty / error: `ContentUnavailableView`; error includes a **Try again** action.
 - [ ] `#Preview` for every state.
 
@@ -120,10 +131,10 @@ protocols; concrete implementations are wired in `AppContainer`.
 
 ---
 
-## M4 — Navigation & gallery screen
+## M4 — Navigation & gallery
 
-- [ ] `enum Route: Hashable { case gallery(DogBreed) }`; `NavigationStack(path:)` + `navigationDestination(for:)`.
-- [ ] `DogBreedGalleryViewModel` initialized with a `DogBreed`; fetch is cancelled on dismiss.
+- [ ] `enum Route: Hashable { case gallery(DogBreed) }`; `NavigationStack(path:)` + `navigationDestination(for:)` in `RootView`.
+- [ ] `GalleryViewModel` initialized with a `DogBreed`; fetch is cancelled on dismiss.
 - [ ] `LazyVGrid(columns: [GridItem(.adaptive(minimum: 160))])` with square, clipped cells.
 - [ ] `AsyncImage` phases: placeholder while loading, fallback symbol on failure, fade-in on success.
 - [ ] Title "{Breed} gallery"; empty state and error + retry.
@@ -148,7 +159,7 @@ protocols; concrete implementations are wired in `AppContainer`.
 
 ## M6 — Modularization (`BreedKit` package)
 
-Extract the data and domain layers into a local Swift package with a minimal, stable public API.
+Extract `Core` into a local Swift package with a minimal, stable public API.
 
 - [ ] Local package `Packages/BreedKit` with targets `BreedKit` (core) and optionally `BreedKitUI`.
 - [ ] Public surface limited to `BreedExplorerClient`, `DogBreed`, `BreedKitError`, `BreedKitConfiguration`;
@@ -192,14 +203,14 @@ Alternative gallery implementation in UIKit, embedded in the SwiftUI app.
 ## M9 — Testing & CI
 
 - [ ] Swift Testing unit tests: mapper (sub-breeds, empty lists, sorting, capitalization).
-- [ ] View model tests with `MockDogRepository`: loading → loaded, error → retry → loaded, search filtering.
+- [ ] View model tests with `MockDogAPI`: loading → loaded, error → retry → loaded, search filtering.
 - [ ] `URLSessionDogAPI` tests using a custom `URLProtocol` stub (no network).
 - [ ] Parameterized tests (`@Test(arguments:)`) for `Endpoint` URL building.
 - [ ] XCUITest: list → gallery → back.
 - [ ] GitHub Actions: `xcodebuild test` on an iOS Simulator for every push and pull request.
 - [ ] Optional: `swift-format` / SwiftLint check in CI.
 
-**Acceptance:** CI green; core logic covered by unit tests.
+**Acceptance:** CI green; mapping, services and view models covered by unit tests.
 
 ---
 
@@ -242,6 +253,7 @@ Shared C++ logic consumed from Swift via Swift/C++ interoperability (counterpart
 | `Scaffold` + top bar | `NavigationStack` + `.navigationTitle` / `.toolbar` |
 | `popBackStack()` | System back / `@Environment(\.dismiss)` |
 | `RecyclerView` + `DiffUtil` | `UICollectionView` + diffable data source |
+| `*Screen` composable | `*View` struct |
 | `Fragment` lifecycle | `viewDidLoad` / `viewWillAppear` / `viewDidDisappear` / `deinit` |
 | `ComposeView` / `AndroidView` | `UIHostingController` / `UIViewControllerRepresentable` |
 | GC, `WeakReference` | ARC, `weak` / `unowned` |

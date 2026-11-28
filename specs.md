@@ -103,7 +103,7 @@ The iOS app implements the same functionality as the Android app, using the nati
 | Data streams | `Flow` | `AsyncSequence` / `AsyncStream` |
 | Networking | Ktor + kotlinx.serialization | `URLSession` + `Codable` |
 | Image loading | Coil | `AsyncImage` with placeholder / failure phases, backed by an in-memory cache |
-| Dependency injection | Koin | Protocol-based constructor injection, single composition root |
+| Dependency injection | Koin | Constructor injection, single composition root (`AppContainer`) |
 | List / Grid | `LazyColumn` / `LazyVerticalStaggeredGrid` | `List` / `LazyVGrid` with adaptive columns |
 | Search / Refresh | Custom search bar | `.searchable` / `.refreshable` |
 | Tests | JUnit | Swift Testing, XCUITest |
@@ -122,7 +122,7 @@ The iOS app implements the same functionality as the Android app, using the nati
 - [ ] Selecting a breed opens a gallery of up to 20 images in a grid; back navigation (button and swipe) works.
 - [ ] Both screens handle **loading**, **loaded**, **empty** and **error + retry** states.
 - [ ] Images show a placeholder while loading and a fallback on failure.
-- [ ] Networking and decoding are isolated behind protocols; API models, domain models and UI models are separate.
+- [ ] Networking is isolated behind the `DogAPI` protocol; API payloads (DTOs) are mapped into the app's own models.
 - [ ] Favorites (in memory), breed search and pull-to-refresh on the gallery are implemented.
 - [ ] Rotation / resizing does not lose state or trigger duplicate requests.
-- [ ] Unit tests cover mapping, repository and view models.
+- [ ] Unit tests cover mapping, services and view models.
