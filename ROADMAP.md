@@ -7,8 +7,8 @@ Each milestone ends with a buildable, working app and is merged as a separate un
 
 | # | Milestone | Status |
 |---|---|---|
-| M0 | Project setup | ☐ |
-| M1 | Networking layer | ☐ |
+| M0 | Project setup | ✅ |
+| M1 | Networking layer | ✅ |
 | M2 | Models, services & favorites | ☐ |
 | M3 | Breed list | ☐ |
 | M4 | Navigation & gallery | ☐ |
@@ -93,14 +93,14 @@ concrete types are wired in `AppContainer`.
 
 ## M1 — Networking layer
 
-- [ ] `Endpoint` builds URLs for `allBreeds` and `breedImages(keyword:count:)`; sub-breed keywords
+- [x] `Endpoint` builds URLs for `allBreeds` and `breedImages(keyword:count:)`; sub-breed keywords
       (`bulldog/french`) produce `/breed/bulldog/french/images/random/20`.
-- [ ] Codable API models: `APIDogBreedsResponse` (`message` → `breedMap: [String: [String]]`) and
+- [x] Codable API models: `APIDogBreedsResponse` (`message` → `breedMap: [String: [String]]`) and
       `APIDogBreedGalleryResponse` (`message` → `imageURLs: [URL]`) via `CodingKeys`.
-- [ ] `protocol DogAPI: Sendable` with `fetchAllBreeds()` and `fetchImages(keyword:)`, both `async throws(DogAPIError)`.
-- [ ] `DogAPIError`: `transport(URLError)`, `httpStatus(Int)`, `decoding`, `invalidResponse`.
-- [ ] `URLSessionDogAPI` with injected `URLSession`; 5 s request timeout; status code validation.
-- [ ] `MockDogAPI` with static fixtures for previews and tests.
+- [x] `protocol DogAPI: Sendable` with `fetchAllBreeds()` and `fetchImages(keyword:)`, both `async throws(DogAPIError)`.
+- [x] `DogAPIError`: `transport(URLError)`, `httpStatus(Int)`, `decoding`, `invalidResponse`, `cancelled`.
+- [x] `URLSessionDogAPI` with injected `URLSession`; 5 s request timeout; status code validation.
+- [x] `MockDogAPI` with static fixtures for previews and tests.
 
 **Acceptance:** both endpoints return decoded models; errors map to `DogAPIError`; decoding runs off the main actor.
 
