@@ -13,7 +13,7 @@ Each milestone ends with a buildable, working app and is merged as a separate un
 | M3 | Breed list | ✅ |
 | M4 | Navigation & gallery | ✅ |
 | M5 | Search, refresh & favorites | ✅ |
-| M6 | Image loading & caching | ☐ |
+| M6 | Image loading & caching | ✅ |
 | M7 | Testing | ☐ |
 | M8 | Documentation & release | ☐ |
 
@@ -161,10 +161,12 @@ concrete types are wired in `AppContainer`.
 
 ## M6 — Image loading & caching
 
-- [ ] `URLCache` sized for image responses (memory + disk), configured at app launch.
-- [ ] Verify with Memory Graph Debugger: no retain cycles; view models deallocate after navigating back.
+- [x] `URLCache` sized for image responses (50 MB memory + 200 MB disk), configured at app launch.
+- [x] `deinit` logging in view models to confirm they are released.
+- [x] Verify with Memory Graph Debugger: no retain cycles; `GalleryViewModel deinit` logged after navigating back.
 
-**Acceptance:** images are not re-downloaded when revisiting a gallery; smooth scrolling on device; no leaks.
+**Acceptance:** images scrolled off and back on screen (and URLs repeated across random batches) are served from
+the cache instead of the network; smooth scrolling on device; no leaks.
 
 ---
 

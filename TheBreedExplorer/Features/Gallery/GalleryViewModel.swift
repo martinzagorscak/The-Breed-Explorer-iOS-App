@@ -5,6 +5,7 @@
 
 import Foundation
 import Observation
+import OSLog
 
 @Observable
 final class GalleryViewModel {
@@ -22,6 +23,11 @@ final class GalleryViewModel {
 
     var isFavorite: Bool {
         favoritesStore.isFavorite(breed)
+    }
+
+    deinit {
+        // Confirms the view model is released when its screen goes away (M6 memory check).
+        Logger.ui.debug("GalleryViewModel deinit")
     }
 
     // MARK: - Intents

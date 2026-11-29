@@ -5,6 +5,7 @@
 
 import Foundation
 import Observation
+import OSLog
 
 @Observable
 final class BreedListViewModel {
@@ -43,6 +44,11 @@ final class BreedListViewModel {
     /// `true` when an empty state comes from the search rather than from the API.
     var isSearching: Bool {
         !appliedQuery.isEmpty
+    }
+
+    deinit {
+        // Confirms the view model is released when its screen goes away (M6 memory check).
+        Logger.ui.debug("BreedListViewModel deinit")
     }
 
     // MARK: - Intents
