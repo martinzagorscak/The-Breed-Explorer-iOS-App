@@ -12,7 +12,7 @@ Each milestone ends with a buildable, working app and is merged as a separate un
 | M2 | Models, services & favorites | ✅ |
 | M3 | Breed list | ✅ |
 | M4 | Navigation & gallery | ✅ |
-| M5 | Search, refresh & favorites | ☐ |
+| M5 | Search, refresh & favorites | ✅ |
 | M6 | Image loading & caching | ☐ |
 | M7 | Testing | ☐ |
 | M8 | Documentation & release | ☐ |
@@ -146,13 +146,14 @@ concrete types are wired in `AppContainer`.
 
 ## M5 — Search, refresh & favorites
 
-- [ ] `.searchable` on the breeds list; case-insensitive prefix match; 300 ms debounce via `.task(id:)`.
-- [ ] Empty search result: "Try another dog breed keyword".
-- [ ] `.refreshable` on the gallery fetches a new random batch.
-- [ ] Favorite toggle (`heart` / `heart.fill`) on each breed row and in the gallery toolbar, backed by
+- [x] `.searchable` on the breeds list; case-insensitive prefix match; 300 ms debounce via `.task(id:)`.
+- [x] Empty search result: "Try another dog breed keyword"; search field hidden in the error state.
+- [x] `.refreshable` on the gallery fetches a new random batch; a failed refresh keeps the current images.
+- [x] Favorite toggle (`heart` / `heart.fill`) on each breed row and in the gallery toolbar, backed by
       `FavoritesStore`; state shared across screens.
-- [ ] `.sensoryFeedback` on toggle; favorite tint defined in the asset catalog with a dark variant.
-- [ ] Verify Dark Mode and Dynamic Type (accessibility sizes).
+- [x] `BreedListItem` UI model combines each breed with its favorite state (Android: `PresentableDogBreed`).
+- [x] `.sensoryFeedback` on toggle; favorite tint defined in the asset catalog with a dark variant.
+- [x] Verify Dark Mode and Dynamic Type (accessibility sizes).
 
 **Acceptance:** all additional features from `specs.md` §5 are implemented.
 

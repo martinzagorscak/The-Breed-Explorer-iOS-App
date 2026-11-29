@@ -18,11 +18,11 @@ final class AppContainer {
     // MARK: - View model factories (new instance per screen)
 
     func makeBreedListViewModel() -> BreedListViewModel {
-        BreedListViewModel(breedService: breedService)
+        BreedListViewModel(breedService: breedService, favoritesStore: favoritesStore)
     }
 
     func makeGalleryViewModel(breed: DogBreed) -> GalleryViewModel {
-        GalleryViewModel(breed: breed, breedService: breedService)
+        GalleryViewModel(breed: breed, breedService: breedService, favoritesStore: favoritesStore)
     }
 }
 

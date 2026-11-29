@@ -17,6 +17,13 @@ struct GalleryView: View {
         content
             .navigationTitle("\(viewModel.breed.name) gallery")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    FavoriteButton(isFavorite: viewModel.isFavorite, size: 20) {
+                        viewModel.toggleFavorite()
+                    }
+                }
+            }
             .task {
                 await viewModel.load()
             }
@@ -61,6 +68,9 @@ struct GalleryView: View {
             max(1, Int(proxy.size.width / 160))
         } action: { newValue in
             columnCount = newValue
+        }
+        .refreshable {
+            await viewModel.refresh()
         }
     }
 }

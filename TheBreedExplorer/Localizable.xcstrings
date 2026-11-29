@@ -4,6 +4,9 @@
     "%@ gallery" : {
       "comment" : "Title of the gallery screen. %@ = breed name"
     },
+    "Add to favorites" : {
+      "comment" : "Accessibility label of the heart button when not favorited"
+    },
     "Dog Breeds" : {
       "comment" : "Title of the breed list screen"
     },
@@ -16,14 +19,23 @@
     "No internet connection" : {
       "comment" : "Error state: device is offline"
     },
+    "Remove from favorites" : {
+      "comment" : "Accessibility label of the heart button when favorited"
+    },
     "Ruff situation!\n%@" : {
       "comment" : "Error state of the gallery. %@ = error message"
+    },
+    "Search..." : {
+      "comment" : "Placeholder of the breed search field"
     },
     "The request timed out" : {
       "comment" : "Error state: server did not respond in time"
     },
     "Try again" : {
       "comment" : "Button that retries a failed request"
+    },
+    "Try another dog breed keyword" : {
+      "comment" : "Empty state: search returned no breeds"
     },
     "We don't own any images of %@ breed.\nIf you own one, share with us on: dog.images@dogs.com" : {
       "comment" : "Empty state of the gallery. %@ = breed name"
