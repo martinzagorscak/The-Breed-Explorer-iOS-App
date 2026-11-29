@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ gallery" : {
+      "comment" : "Title of the gallery screen. %@ = breed name"
+    },
     "Dog Breeds" : {
       "comment" : "Title of the breed list screen"
     },
@@ -13,11 +16,17 @@
     "No internet connection" : {
       "comment" : "Error state: device is offline"
     },
+    "Ruff situation!\n%@" : {
+      "comment" : "Error state of the gallery. %@ = error message"
+    },
     "The request timed out" : {
       "comment" : "Error state: server did not respond in time"
     },
     "Try again" : {
       "comment" : "Button that retries a failed request"
+    },
+    "We don't own any images of %@ breed.\nIf you own one, share with us on: dog.images@dogs.com" : {
+      "comment" : "Empty state of the gallery. %@ = breed name"
     }
   },
   "version" : "1.1"

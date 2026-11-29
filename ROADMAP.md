@@ -11,7 +11,7 @@ Each milestone ends with a buildable, working app and is merged as a separate un
 | M1 | Networking layer | ✅ |
 | M2 | Models, services & favorites | ✅ |
 | M3 | Breed list | ✅ |
-| M4 | Navigation & gallery | ☐ |
+| M4 | Navigation & gallery | ✅ |
 | M5 | Search, refresh & favorites | ☐ |
 | M6 | Image loading & caching | ☐ |
 | M7 | Testing | ☐ |
@@ -133,11 +133,12 @@ concrete types are wired in `AppContainer`.
 
 ## M4 — Navigation & gallery
 
-- [ ] `enum Route: Hashable { case gallery(DogBreed) }`; `NavigationStack(path:)` + `navigationDestination(for:)` in `RootView`.
-- [ ] `GalleryViewModel` initialized with a `DogBreed`; fetch is cancelled on dismiss.
-- [ ] `LazyVGrid(columns: [GridItem(.adaptive(minimum: 160))])` with square, clipped cells.
-- [ ] `AsyncImage` phases: placeholder while loading, fallback symbol on failure, fade-in on success.
-- [ ] Title "{Breed} gallery"; empty state and error + retry.
+- [x] `enum Route: Hashable { case gallery(DogBreed) }`; `NavigationStack(path:)` + `navigationDestination(for:)` in `RootView`.
+- [x] `GalleryViewModel` initialized with a `DogBreed`; fetch is cancelled on dismiss.
+- [x] Staggered (masonry) grid with adaptive column count, matching Android's `LazyVerticalStaggeredGrid`.
+- [x] Reusable `RemoteImage` wrapping `AsyncImage`: paw placeholder while loading, dog fallback on failure,
+      fade-in on success (illustrations ported from the Android vector drawables).
+- [x] Title "{Breed} gallery"; empty state and error + retry; new strings added to the catalog.
 
 **Acceptance:** core functional requirements from `specs.md` §2 are met; system back button and swipe-back work.
 
@@ -160,7 +161,6 @@ concrete types are wired in `AppContainer`.
 ## M6 — Image loading & caching
 
 - [ ] `URLCache` sized for image responses (memory + disk), configured at app launch.
-- [ ] Reusable `RemoteImage` view wrapping `AsyncImage` with consistent placeholder, failure and fade-in.
 - [ ] Verify with Memory Graph Debugger: no retain cycles; view models deallocate after navigating back.
 
 **Acceptance:** images are not re-downloaded when revisiting a gallery; smooth scrolling on device; no leaks.

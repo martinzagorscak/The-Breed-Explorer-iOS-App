@@ -7,6 +7,7 @@ import SwiftUI
 
 struct BreedListView: View {
     let viewModel: BreedListViewModel
+    let onSelect: (DogBreed) -> Void
 
     var body: some View {
         content
@@ -40,7 +41,9 @@ struct BreedListView: View {
         ScrollView {
             LazyVStack(spacing: Spacing.s100) {
                 ForEach(breeds) { breed in
-                    BreedRow(breed: breed)
+                    BreedRow(breed: breed) {
+                        onSelect(breed)
+                    }
                 }
             }
             .padding(.horizontal, Spacing.s200)
@@ -51,14 +54,20 @@ struct BreedListView: View {
 
 private struct BreedRow: View {
     let breed: DogBreed
+    let onSelect: () -> Void
 
     var body: some View {
-        Text(breed.name)
-            .font(.body)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Spacing.s400)
-            .padding(.vertical, Spacing.s400)
-            .background(Color(.breedCardBackground), in: .rect(cornerRadius: 16))
+        Button(action: onSelect) {
+            Text(breed.name)
+                .font(.body)
+                .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Spacing.s400)
+                .padding(.vertical, Spacing.s400)
+                .background(Color(.breedCardBackground), in: .rect(cornerRadius: 16))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -66,21 +75,21 @@ private struct BreedRow: View {
 
 #Preview("Loaded") {
     NavigationStack {
-        BreedListView(viewModel: AppContainer.preview.makeBreedListViewModel())
+        BreedListView(viewModel: AppContainer.preview.makeBreedListViewModel()) { _ in }
     }
 }
 
 #Preview("Empty") {
     let api = MockDogAPI(breedsResult: .success(APIDogBreedsResponse(breedMap: [:], status: "success")))
     NavigationStack {
-        BreedListView(viewModel: AppContainer(api: api).makeBreedListViewModel())
+        BreedListView(viewModel: AppContainer(api: api).makeBreedListViewModel()) { _ in }
     }
 }
 
 #Preview("Error") {
     let api = MockDogAPI(breedsResult: .failure(.transport(URLError(.notConnectedToInternet))))
     NavigationStack {
-        BreedListView(viewModel: AppContainer(api: api).makeBreedListViewModel())
+        BreedListView(viewModel: AppContainer(api: api).makeBreedListViewModel()) { _ in }
     }
 }
 

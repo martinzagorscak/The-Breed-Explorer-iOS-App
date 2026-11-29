@@ -20,6 +20,10 @@ final class AppContainer {
     func makeBreedListViewModel() -> BreedListViewModel {
         BreedListViewModel(breedService: breedService)
     }
+
+    func makeGalleryViewModel(breed: DogBreed) -> GalleryViewModel {
+        GalleryViewModel(breed: breed, breedService: breedService)
+    }
 }
 
 extension AppContainer {
