@@ -75,8 +75,9 @@ GET https://dog.ceo/api/breed/{breed_name}/images/random/20
 
 ## 5. Additional Features
 
-- **Favorites UI State:** Add a feature to allow users to toggle a "Favorite" status on images within the
-  gallery grid. This state only needs to live in memory during the app's current lifecycle.
+- **Favorites UI State:** Allow users to toggle a "Favorite" status on a breed, both from the breeds list
+  and from the breed's gallery screen. This state only needs to live in memory during the app's current
+  lifecycle.
 - **Interactivity:** Add a search bar to filter the breeds list, or add a pull-to-refresh mechanic on the
   gallery grid.
 

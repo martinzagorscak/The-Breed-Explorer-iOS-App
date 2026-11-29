@@ -9,7 +9,7 @@ Each milestone ends with a buildable, working app and is merged as a separate un
 |---|---|---|
 | M0 | Project setup | ✅ |
 | M1 | Networking layer | ✅ |
-| M2 | Models, services & favorites | ☐ |
+| M2 | Models, services & favorites | ✅ |
 | M3 | Breed list | ☐ |
 | M4 | Navigation & gallery | ☐ |
 | M5 | Search, refresh & favorites | ☐ |
@@ -40,7 +40,7 @@ TheBreedExplorer/
 │   ├── Networking/                 DogAPI.swift, URLSessionDogAPI.swift, Endpoint.swift, DTOs
 │   ├── Models/                     DogBreed.swift
 │   ├── Services/                   BreedService.swift (mapping + caching)
-│   └── Favorites/                  FavoritesStore.swift
+│   └── Favorites/                  FavoritesStore.swift (@Observable)
 └── Shared/
     ├── Components/                 LoadStateView.swift, FavoriteButton.swift
     └── Extensions/
@@ -56,14 +56,14 @@ concrete types are wired in `AppContainer`.
 |---|---|
 | Breed `id` = API keyword (`"bulldog/french"`) | The Android app derives IDs from list index, which breaks favorites when the list order changes after a refresh. A keyword-based ID is stable. |
 | Gallery transitions to `.error` when image fetch fails | The Android gallery stays in loading state indefinitely if the image request fails. |
-| Favorites at image level, optionally at breed level | The spec defines favorites on gallery images; the Android app implements them on breeds. iOS supports the spec behavior. |
+| Favorites at breed level | Matches the Android app: a breed can be favorited from its list row and from the gallery toolbar; state is keyed by the stable breed ID. |
 | Feature-based folders | Groups everything a screen needs in one place, which is the prevailing convention in SwiftUI projects and scales better than horizontal `Data/Domain/UI` layers. |
 | Views named `*View` | SwiftUI convention (`BreedListView`, `GalleryView`). |
 | Protocol only at the network boundary | `DogAPI` is a protocol so it can be mocked in tests and previews. Everything above it (`BreedService`, view models) is concrete. No repository or use-case layers unless real logic justifies them. |
 | Views consume `DogBreed` directly | Domain models are simple value types, so a separate UI model layer adds no value. A view-specific model is introduced only when formatting or combining data requires it. |
 | MVVM with `@Observable` view models | Keeps views declarative and logic testable. A lighter "MV" style (views + observable services, no per-screen VM) is also common in SwiftUI; MVVM is chosen here for testability and clarity. |
 | Breeds sorted alphabetically after mapping | Swift `Dictionary` is unordered, unlike the ordered map produced by kotlinx.serialization. |
-| Favorites held in an `actor` | Thread-safe shared mutable state without manual locking. |
+| Favorites in an `@Observable` store on the main actor | Favorites are UI state read only by views, so main-actor isolation is sufficient. Observation updates every screen that reads the store automatically, replacing the `StateFlow` + `combine` used on Android. No `actor` or `AsyncStream` needed. |
 | Swift 6 language mode | Compile-time data-race safety. The project already uses `MainActor` default isolation and approachable concurrency. |
 
 ### Project configuration
@@ -105,12 +105,12 @@ concrete types are wired in `AppContainer`.
 
 ## M2 — Models, services & favorites
 
-- [ ] `DogBreed { id: String, name: String }` — `Identifiable`, `Hashable`, `Sendable`.
-- [ ] DTO → model mapping (`[DogBreed](response:)` or `extension`): flattens sub-breeds (`"Bulldog French"`),
+- [x] `DogBreed { id: String, name: String }` — `Identifiable`, `Hashable`, `Sendable`.
+- [x] DTO → model mapping (`APIDogBreedsResponse.dogBreeds`): flattens sub-breeds (`"Bulldog French"`),
       capitalizes names, sorts.
-- [ ] `BreedService`: wraps `DogAPI`, maps DTOs to `DogBreed`, caches the breed list in memory.
-- [ ] `actor FavoritesStore` with `toggle(_:)`, `contains(_:)` and an `AsyncStream` of changes.
-- [ ] `AppContainer` with `live` and `preview` configurations.
+- [x] `BreedService`: wraps `DogAPI`, maps DTOs to `DogBreed`, caches the breed list in memory.
+- [x] `@Observable FavoritesStore` holding favorite breed IDs, with `toggle(_:)` and `isFavorite(_:)`.
+- [x] `AppContainer` (live by default, `.preview` with `MockDogAPI`), created once in `TheBreedExplorerApp`.
 
 **Acceptance:** services have no SwiftUI dependency and are testable with `MockDogAPI`.
 
@@ -146,8 +146,8 @@ concrete types are wired in `AppContainer`.
 - [ ] `.searchable` on the breeds list; case-insensitive prefix match; 300 ms debounce via `.task(id:)`.
 - [ ] Empty search result: "Try another dog breed keyword".
 - [ ] `.refreshable` on the gallery fetches a new random batch.
-- [ ] Favorite toggle (`heart` / `heart.fill`) on gallery images, backed by `FavoritesStore`;
-      state shared across screens.
+- [ ] Favorite toggle (`heart` / `heart.fill`) on each breed row and in the gallery toolbar, backed by
+      `FavoritesStore`; state shared across screens.
 - [ ] `.sensoryFeedback` on toggle; favorite tint defined in the asset catalog with a dark variant.
 - [ ] Verify Dark Mode and Dynamic Type (accessibility sizes).
 
