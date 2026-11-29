@@ -13,12 +13,9 @@ Each milestone ends with a buildable, working app and is merged as a separate un
 | M3 | Breed list | ☐ |
 | M4 | Navigation & gallery | ☐ |
 | M5 | Search, refresh & favorites | ☐ |
-| M6 | Modularization (`BreedKit` package) | ☐ |
-| M7 | UIKit gallery & interop | ☐ |
-| M8 | Performance & image caching | ☐ |
-| M9 | Testing & CI | ☐ |
-| M10 | C++ core module | ☐ |
-| M11 | Documentation & release | ☐ |
+| M6 | Image loading & caching | ☐ |
+| M7 | Testing | ☐ |
+| M8 | Documentation & release | ☐ |
 
 ---
 
@@ -125,6 +122,7 @@ concrete types are wired in `AppContainer`.
 - [ ] `BreedListViewModel` (`@Observable`) owned via `@State`; loads in `.task`.
 - [ ] `BreedListView`: `List` of breeds with title "Dog Breeds"; `NavigationStack` lives in `RootView`.
 - [ ] Loading: `ProgressView`. Empty / error: `ContentUnavailableView`; error includes a **Try again** action.
+- [ ] Error handling: `DogAPIError` mapped to a user-facing message; `.cancelled` is ignored (no error state).
 - [ ] `#Preview` for every state.
 
 **Acceptance:** list loads once per launch; rotation does not refetch; all states render correctly.
@@ -148,7 +146,7 @@ concrete types are wired in `AppContainer`.
 - [ ] `.searchable` on the breeds list; case-insensitive prefix match; 300 ms debounce via `.task(id:)`.
 - [ ] Empty search result: "Try another dog breed keyword".
 - [ ] `.refreshable` on the gallery fetches a new random batch.
-- [ ] Favorite toggle (`heart` / `heart.fill`) on gallery images, backed by `InMemoryFavoritesStore`;
+- [ ] Favorite toggle (`heart` / `heart.fill`) on gallery images, backed by `FavoritesStore`;
       state shared across screens.
 - [ ] `.sensoryFeedback` on toggle; favorite tint defined in the asset catalog with a dark variant.
 - [ ] Verify Dark Mode and Dynamic Type (accessibility sizes).
@@ -157,78 +155,29 @@ concrete types are wired in `AppContainer`.
 
 ---
 
-## M6 — Modularization (`BreedKit` package)
+## M6 — Image loading & caching
 
-Extract `Core` into a local Swift package with a minimal, stable public API.
+- [ ] `URLCache` sized for image responses (memory + disk), configured at app launch.
+- [ ] Reusable `RemoteImage` view wrapping `AsyncImage` with consistent placeholder, failure and fade-in.
+- [ ] Verify with Memory Graph Debugger: no retain cycles; view models deallocate after navigating back.
 
-- [ ] Local package `Packages/BreedKit` with targets `BreedKit` (core) and optionally `BreedKitUI`.
-- [ ] Public surface limited to `BreedExplorerClient`, `DogBreed`, `BreedKitError`, `BreedKitConfiguration`;
-      everything else `internal` / `package`.
-- [ ] `BreedKitConfiguration` (base URL, timeout) with defaults, so new options are additive and non-breaking.
-- [ ] Public error type does not expose `URLError` / `DecodingError` directly.
-- [ ] DocC catalog with a Getting Started article; `///` documentation on all public symbols.
-- [ ] API evolution: rename one public method and keep the old one with `@available(*, deprecated, renamed:)`.
-- [ ] Optional `BreedKitUI`: drop-in `BreedPickerView`.
-
-**Acceptance:** the app target depends only on the package's public API; DocC builds without warnings.
+**Acceptance:** images are not re-downloaded when revisiting a gallery; smooth scrolling on device; no leaks.
 
 ---
 
-## M7 — UIKit gallery & interop
+## M7 — Testing
 
-Alternative gallery implementation in UIKit, embedded in the SwiftUI app.
-
-- [ ] `GalleryViewController` with `UICollectionViewCompositionalLayout` and `UICollectionViewDiffableDataSource`.
-- [ ] Cell image loading with cancellation in `prepareForReuse()`.
-- [ ] Embedded via `UIViewControllerRepresentable`; switchable through a debug setting.
-- [ ] Same states (loading / empty / error) as the SwiftUI gallery.
-
-**Acceptance:** both gallery implementations are functionally equivalent.
-
----
-
-## M8 — Performance & image caching
-
-- [ ] `actor ImageLoader` with `NSCache` memory cache and de-duplication of concurrent requests per URL.
-- [ ] `URLCache` sized for disk caching of image responses.
-- [ ] Downsample images to cell size (`CGImageSourceCreateThumbnailAtIndex`).
-- [ ] Clear memory cache on memory warning.
-- [ ] Verify with Memory Graph Debugger and Instruments (Leaks, Allocations): no retain cycles; view models
-      deallocate after navigation back; closures capture `self` weakly where required.
-
-**Acceptance:** no leaks; smooth scrolling on device; measurable memory reduction from downsampling.
-
----
-
-## M9 — Testing & CI
-
-- [ ] Swift Testing unit tests: mapper (sub-breeds, empty lists, sorting, capitalization).
-- [ ] View model tests with `MockDogAPI`: loading → loaded, error → retry → loaded, search filtering.
-- [ ] `URLSessionDogAPI` tests using a custom `URLProtocol` stub (no network).
+- [ ] Swift Testing unit tests for mapping (sub-breeds, empty lists, sorting, capitalization).
+- [ ] `BreedService` tests with `MockDogAPI` (caching, error propagation).
+- [ ] View model tests with `MockDogAPI`: loading → loaded, error → retry → loaded, empty, search filtering.
 - [ ] Parameterized tests (`@Test(arguments:)`) for `Endpoint` URL building.
-- [ ] XCUITest: list → gallery → back.
-- [ ] GitHub Actions: `xcodebuild test` on an iOS Simulator for every push and pull request.
-- [ ] Optional: `swift-format` / SwiftLint check in CI.
+- [ ] Optional: GitHub Actions running `xcodebuild test` on push.
 
-**Acceptance:** CI green; mapping, services and view models covered by unit tests.
+**Acceptance:** mapping, services and view models covered by unit tests; all tests pass.
 
 ---
 
-## M10 — C++ core module
-
-Shared C++ logic consumed from Swift via Swift/C++ interoperability (counterpart to Android NDK/JNI).
-
-- [ ] C++ target `BreedCore` in `BreedKit` exposing `formatBreedName(const std::string& keyword)`
-      (`"bulldog/french"` → `"Bulldog French"`).
-- [ ] `swiftSettings: [.interoperabilityMode(.Cxx)]` on consuming targets.
-- [ ] Breed name formatting in the mapper delegates to `BreedCore`.
-- [ ] Document ownership and string conversion boundaries.
-
-**Acceptance:** breed names in the app are produced by the C++ module; covered by tests.
-
----
-
-## M11 — Documentation & release
+## M8 — Documentation & release
 
 - [ ] `README.md`: overview, architecture, tech stack, screenshots, build instructions.
 - [ ] Android vs iOS implementation comparison in the README.
@@ -252,21 +201,17 @@ Shared C++ logic consumed from Swift via Swift/C++ interoperability (counterpart
 | `Column` / `Row` / `Box` | `VStack` / `HStack` / `ZStack` |
 | `Scaffold` + top bar | `NavigationStack` + `.navigationTitle` / `.toolbar` |
 | `popBackStack()` | System back / `@Environment(\.dismiss)` |
-| `RecyclerView` + `DiffUtil` | `UICollectionView` + diffable data source |
 | `*Screen` composable | `*View` struct |
-| `Fragment` lifecycle | `viewDidLoad` / `viewWillAppear` / `viewDidDisappear` / `deinit` |
-| `ComposeView` / `AndroidView` | `UIHostingController` / `UIViewControllerRepresentable` |
+| Coil | `AsyncImage` + `URLCache` |
+| Koin | Constructor injection + `AppContainer` |
+| `viewModelScope` | `.task` (cancelled with the view) |
 | GC, `WeakReference` | ARC, `weak` / `unowned` |
 | LeakCanary | Memory Graph Debugger, Instruments |
-| Gradle module | Swift Package target |
-| KDoc / Dokka | `///` + DocC |
-| `@Deprecated(replaceWith=)` | `@available(*, deprecated, renamed:)` |
 | JUnit / MockK | Swift Testing / protocol mocks |
-| JNI / NDK | Swift ↔ C++ interop |
 
 ## Appendix B — References
 
 - *The Swift Programming Language* — docs.swift.org
-- Apple Developer Documentation: SwiftUI, Observation, Swift Concurrency, URLSession, Swift Testing, DocC
+- Apple Developer Documentation: SwiftUI, Observation, Swift Concurrency, URLSession, Swift Testing
 - WWDC sessions: *Meet async/await in Swift*, *Discover Observation in SwiftUI*, *Migrate your app to Swift 6*,
-  *Meet Swift Testing*, *Mix Swift and C++*, *Meet DocC documentation in Xcode*
+  *Meet Swift Testing*

@@ -96,17 +96,17 @@ The iOS app implements the same functionality as the Android app, using the nati
 
 | Concern | Android | iOS |
 |---|---|---|
-| UI | Jetpack Compose | SwiftUI (no Storyboards / XIBs); UIKit only where interop is required |
+| UI | Jetpack Compose | SwiftUI (no Storyboards / XIBs / UIKit) |
 | Navigation | Compose Navigation, type-safe routes | `NavigationStack` + `navigationDestination(for:)` with `Hashable` routes |
 | Presentation state | `ViewModel` + `StateFlow` | `@Observable` view models isolated to `@MainActor` |
 | Concurrency | Coroutines, `Dispatchers.IO` | Swift Concurrency (`async/await`, `Task`, `actor`), Swift 6 language mode |
 | Data streams | `Flow` | `AsyncSequence` / `AsyncStream` |
 | Networking | Ktor + kotlinx.serialization | `URLSession` + `Codable` |
-| Image loading | Coil | `AsyncImage` with placeholder / failure phases, backed by an in-memory cache |
+| Image loading | Coil | `AsyncImage` with placeholder / failure phases, backed by `URLCache` |
 | Dependency injection | Koin | Constructor injection, single composition root (`AppContainer`) |
 | List / Grid | `LazyColumn` / `LazyVerticalStaggeredGrid` | `List` / `LazyVGrid` with adaptive columns |
 | Search / Refresh | Custom search bar | `.searchable` / `.refreshable` |
-| Tests | JUnit | Swift Testing, XCUITest |
+| Tests | JUnit | Swift Testing |
 
 ### Platform specifics
 
