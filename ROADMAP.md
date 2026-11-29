@@ -10,7 +10,7 @@ Each milestone ends with a buildable, working app and is merged as a separate un
 | M0 | Project setup | ✅ |
 | M1 | Networking layer | ✅ |
 | M2 | Models, services & favorites | ✅ |
-| M3 | Breed list | ☐ |
+| M3 | Breed list | ✅ |
 | M4 | Navigation & gallery | ☐ |
 | M5 | Search, refresh & favorites | ☐ |
 | M6 | Image loading & caching | ☐ |
@@ -42,7 +42,7 @@ TheBreedExplorer/
 │   ├── Services/                   BreedService.swift (mapping + caching)
 │   └── Favorites/                  FavoritesStore.swift (@Observable)
 └── Shared/
-    ├── Components/                 LoadStateView.swift, FavoriteButton.swift
+    ├── Components/                 LoadingView.swift, FallbackStateView.swift, FavoriteButton.swift
     └── Extensions/
 ```
 
@@ -64,6 +64,7 @@ concrete types are wired in `AppContainer`.
 | MVVM with `@Observable` view models | Keeps views declarative and logic testable. A lighter "MV" style (views + observable services, no per-screen VM) is also common in SwiftUI; MVVM is chosen here for testability and clarity. |
 | Breeds sorted alphabetically after mapping | Swift `Dictionary` is unordered, unlike the ordered map produced by kotlinx.serialization. |
 | Favorites in an `@Observable` store on the main actor | Favorites are UI state read only by views, so main-actor isolation is sufficient. Observation updates every screen that reads the store automatically, replacing the `StateFlow` + `combine` used on Android. No `actor` or `AsyncStream` needed. |
+| User-facing text in a String Catalog | All text shown to the user lives in `Localizable.xcstrings` (Android: `strings.xml`). SwiftUI literals are extracted automatically; text built outside views uses `String(localized:comment:)`. Logs and debug output are not localized. |
 | Swift 6 language mode | Compile-time data-race safety. The project already uses `MainActor` default isolation and approachable concurrency. |
 
 ### Project configuration
@@ -118,12 +119,13 @@ concrete types are wired in `AppContainer`.
 
 ## M3 — Breed list
 
-- [ ] `enum LoadState<Value> { case loading, loaded(Value), empty, failed }`.
-- [ ] `BreedListViewModel` (`@Observable`) owned via `@State`; loads in `.task`.
-- [ ] `BreedListView`: `List` of breeds with title "Dog Breeds"; `NavigationStack` lives in `RootView`.
-- [ ] Loading: `ProgressView`. Empty / error: `ContentUnavailableView`; error includes a **Try again** action.
-- [ ] Error handling: `DogAPIError` mapped to a user-facing message; `.cancelled` is ignored (no error state).
-- [ ] `#Preview` for every state.
+- [x] Generic `enum LoadState<Value> { case loading, loaded(Value), empty, error(message:) }`.
+- [x] `BreedListViewModel` (`@Observable`) owned via `@State` in `RootView`; loads in `.task`.
+- [x] `BreedListView`: scrollable list of breed cards with title "Dog Breeds"; `NavigationStack` lives in `RootView`.
+- [x] Loading: `LoadingView`. Empty / error: `FallbackStateView`; error includes a **Try again** action.
+- [x] Error handling: `DogAPIError` mapped to a user-facing message; `.cancelled` is ignored (no error state).
+- [x] `#Preview` for every state.
+- [x] `Localizable.xcstrings` added; all user-facing strings resolved from the catalog.
 
 **Acceptance:** list loads once per launch; rotation does not refetch; all states render correctly.
 

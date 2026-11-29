@@ -5,30 +5,21 @@
 
 import SwiftUI
 
+/// Hosts the navigation stack and builds each screen from the container.
 struct RootView: View {
-    let container: AppContainer
-    @State private var status = "Loading…"
+    @State private var breedListViewModel: BreedListViewModel
+
+    init(container: AppContainer) {
+        _breedListViewModel = State(initialValue: container.makeBreedListViewModel())
+    }
 
     var body: some View {
-        Text(status)
-            .multilineTextAlignment(.center)
-            .padding()
-            .task {
-                do {
-                    let breeds = try await container.breedService.breeds()
-                    let preview = breeds.prefix(5).map(\.name).joined(separator: "\n")
-                    status = "\(breeds.count) breeds\n\n\(preview)"
-                } catch {
-                    status = "Error: \(error)"
-                }
-            }
+        NavigationStack {
+            BreedListView(viewModel: breedListViewModel)
+        }
     }
 }
 
-#Preview("Live API") {
-    RootView(container: AppContainer())
-}
-
-#Preview("Mock") {
+#Preview {
     RootView(container: .preview)
 }

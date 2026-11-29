@@ -14,6 +14,12 @@ final class AppContainer {
         self.breedService = BreedService(api: api)
         self.favoritesStore = FavoritesStore()
     }
+
+    // MARK: - View model factories (new instance per screen)
+
+    func makeBreedListViewModel() -> BreedListViewModel {
+        BreedListViewModel(breedService: breedService)
+    }
 }
 
 extension AppContainer {
