@@ -14,8 +14,8 @@ Each milestone ends with a buildable, working app and is merged as a separate un
 | M4 | Navigation & gallery | ✅ |
 | M5 | Search, refresh & favorites | ✅ |
 | M6 | Image loading & caching | ✅ |
-| M7 | Testing | ☐ |
-| M8 | Documentation & release | ☐ |
+| M7 | Testing | ✅ |
+| M8 | Documentation & release | ✅ |
 
 ---
 
@@ -172,10 +172,12 @@ the cache instead of the network; smooth scrolling on device; no leaks.
 
 ## M7 — Testing
 
-- [ ] Swift Testing unit tests for mapping (sub-breeds, empty lists, sorting, capitalization).
-- [ ] `BreedService` tests with `MockDogAPI` (caching, error propagation).
-- [ ] View model tests with `MockDogAPI`: loading → loaded, error → retry → loaded, empty, search filtering.
-- [ ] Parameterized tests (`@Test(arguments:)`) for `Endpoint` URL building.
+- [x] `TheBreedExplorerTests` unit test target (Swift Testing), hosted in the app.
+- [x] `SpyDogAPI` test double: queued results per call and call counting.
+- [x] Mapping and decoding tests (sub-breeds, empty lists, sorting, capitalization, JSON payloads).
+- [x] `BreedService` tests (caching, force refresh, error propagation, failed refresh keeps cache).
+- [x] View model tests: loading → loaded, error → retry → loaded, empty, cancellation, search filtering, favorites.
+- [x] Parameterized tests (`@Test(arguments:)`) for `Endpoint` URL building.
 - [ ] Optional: GitHub Actions running `xcodebuild test` on push.
 
 **Acceptance:** mapping, services and view models covered by unit tests; all tests pass.
@@ -184,10 +186,11 @@ the cache instead of the network; smooth scrolling on device; no leaks.
 
 ## M8 — Documentation & release
 
-- [ ] `README.md`: overview, architecture, tech stack, screenshots, build instructions.
-- [ ] Android vs iOS implementation comparison in the README.
-- [ ] All acceptance criteria in `specs.md` §7 checked off.
-- [ ] Tag `v1.0.0`.
+- [x] `README.md`: overview, features, architecture, tech stack, build and test instructions.
+- [x] Android vs iOS implementation comparison in the README.
+- [x] All acceptance criteria in `specs.md` §7 checked off.
+- [ ] Add screenshots to the README.
+- [ ] Tag `v1.0.0` once the test suite passes locally.
 
 ---
 

@@ -100,12 +100,12 @@ The iOS app implements the same functionality as the Android app, using the nati
 | UI | Jetpack Compose | SwiftUI (no Storyboards / XIBs / UIKit) |
 | Navigation | Compose Navigation, type-safe routes | `NavigationStack` + `navigationDestination(for:)` with `Hashable` routes |
 | Presentation state | `ViewModel` + `StateFlow` | `@Observable` view models isolated to `@MainActor` |
-| Concurrency | Coroutines, `Dispatchers.IO` | Swift Concurrency (`async/await`, `Task`, `actor`), Swift 6 language mode |
-| Data streams | `Flow` | `AsyncSequence` / `AsyncStream` |
+| Concurrency | Coroutines, `Dispatchers.IO` | Swift Concurrency (`async/await`, `.task`, typed throws), Swift 6 language mode |
+| Data streams | `Flow`, `combine` | Observation: views re-render when the `@Observable` properties they read change |
 | Networking | Ktor + kotlinx.serialization | `URLSession` + `Codable` |
 | Image loading | Coil | `AsyncImage` with placeholder / failure phases, backed by `URLCache` |
 | Dependency injection | Koin | Constructor injection, single composition root (`AppContainer`) |
-| List / Grid | `LazyColumn` / `LazyVerticalStaggeredGrid` | `List` / `LazyVGrid` with adaptive columns |
+| List / Grid | `LazyColumn` / `LazyVerticalStaggeredGrid` | `LazyVStack` of cards / masonry grid of `LazyVStack` columns |
 | Search / Refresh | Custom search bar | `.searchable` / `.refreshable` |
 | Tests | JUnit | Swift Testing |
 
@@ -119,11 +119,11 @@ The iOS app implements the same functionality as the Android app, using the nati
 
 ### Acceptance Criteria
 
-- [ ] All breeds, including sub-breeds (e.g. "Bulldog French"), are fetched and listed.
-- [ ] Selecting a breed opens a gallery of up to 20 images in a grid; back navigation (button and swipe) works.
-- [ ] Both screens handle **loading**, **loaded**, **empty** and **error + retry** states.
-- [ ] Images show a placeholder while loading and a fallback on failure.
-- [ ] Networking is isolated behind the `DogAPI` protocol; API payloads (DTOs) are mapped into the app's own models.
-- [ ] Favorites (in memory), breed search and pull-to-refresh on the gallery are implemented.
-- [ ] Rotation / resizing does not lose state or trigger duplicate requests.
-- [ ] Unit tests cover mapping, services and view models.
+- [x] All breeds, including sub-breeds (e.g. "Bulldog French"), are fetched and listed.
+- [x] Selecting a breed opens a gallery of up to 20 images in a grid; back navigation (button and swipe) works.
+- [x] Both screens handle **loading**, **loaded**, **empty** and **error + retry** states.
+- [x] Images show a placeholder while loading and a fallback on failure.
+- [x] Networking is isolated behind the `DogAPI` protocol; API payloads (DTOs) are mapped into the app's own models.
+- [x] Favorites (in memory), breed search and pull-to-refresh on the gallery are implemented.
+- [x] Rotation / resizing does not lose state or trigger duplicate requests.
+- [x] Unit tests cover mapping, services and view models.
